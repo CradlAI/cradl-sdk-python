@@ -31,15 +31,10 @@ def test_create_restore(client: Client, sent, singular, collection, create_id, q
 
 
 @pytest.mark.parametrize('singular, collection, create_id', RESOURCES)
-def test_a_dry_run_restore_sends_dry_run(client: Client, sent, singular, collection, create_id):
+def test_a_restore_has_no_dry_run(client: Client, singular, collection, create_id):
     resource_id = create_id()
-    create_restore = getattr(client, f'create_{singular}_restore')
-    create_restore(resource_id, source_id=f'{resource_id}:@prod', dry_run=True)
-    create_restore(resource_id, source_id=f'{resource_id}:@prod', dry_run=False)
-    assert [body for _, _, body, _ in sent] == [
-        {'sourceId': f'{resource_id}:@prod', 'dryRun': True},
-        {'sourceId': f'{resource_id}:@prod'},
-    ]
+    with pytest.raises(TypeError):
+        getattr(client, f'create_{singular}_restore')(resource_id, source_id=f'{resource_id}:@prod', dry_run=True)
 
 
 @pytest.mark.parametrize('singular, collection, create_id', RESOURCES)
