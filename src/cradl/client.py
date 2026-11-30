@@ -992,6 +992,64 @@ or ``:$latest``
         """
         return self._make_request(requests.delete, f'/models/{_path_id(model_id)}/aliases/{_path_id(alias)}')
 
+    def create_model_restore(self, model_id: str, *, source_id: str) -> Dict:
+        """Restore a version of the model into its draft, calls the POST /models/{modelId}/restores endpoint.
+        The draft gets the version's settings, with every reference unqualified. One that fails part-way is finished
+        by restoring again; until a restore succeeds, the model can't be published.
+
+        :param model_id: Id of the model's draft, the model without a version qualifier
+        :type model_id: str
+        :param source_id: The version to restore: ``<model_id>:3``, an alias (``<model_id>:@prod``) or \
+``<model_id>:$latest``
+        :type source_id: str
+        :return: The restore from REST API, with the version ``source_id`` resolved to as ``resolvedSourceId``
+        :rtype: dict
+
+        :raises: :py:class:`~cradl.InvalidCredentialsException`, :py:class:`~cradl.TooManyRequestsException`,\
+ :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
+        """
+        path = f'/models/{_path_id(model_id)}/restores'
+        return self._make_request(requests.post, path, body={'sourceId': source_id})
+
+    def list_model_restores(
+        self,
+        model_id: str,
+        *,
+        max_results: Optional[int] = None,
+        next_token: Optional[str] = None,
+    ) -> Dict:
+        """List the restores of the model's draft, newest first, calls the GET /models/{modelId}/restores endpoint.
+
+        :param model_id: Id of the model
+        :type model_id: str
+        :param max_results: Maximum number of results to be returned
+        :type max_results: int, optional
+        :param next_token: A unique token for each page, use the returned token to retrieve the next page.
+        :type next_token: str, optional
+        :return: Restores response from REST API
+        :rtype: dict
+
+        :raises: :py:class:`~cradl.InvalidCredentialsException`, :py:class:`~cradl.TooManyRequestsException`,\
+ :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
+        """
+        params = dictstrip({'maxResults': max_results, 'nextToken': next_token})
+        return self._make_request(requests.get, f'/models/{_path_id(model_id)}/restores', params=params)
+
+    def get_model_restore(self, model_id: str, restore_id: str) -> Dict:
+        """Get a restore of the model's draft, calls the GET /models/{modelId}/restores/{restoreId} endpoint.
+
+        :param model_id: Id of the model
+        :type model_id: str
+        :param restore_id: Id of the restore
+        :type restore_id: str
+        :return: Restore response from REST API
+        :rtype: dict
+
+        :raises: :py:class:`~cradl.InvalidCredentialsException`, :py:class:`~cradl.TooManyRequestsException`,\
+ :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
+        """
+        return self._make_request(requests.get, f'/models/{_path_id(model_id)}/restores/{_path_id(restore_id)}')
+
     def list_functions(
         self,
         *,
@@ -1240,6 +1298,65 @@ of its own, such as a managed one, can't be given code (ValueError)
  :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
         """
         return self._make_request(requests.delete, f'/functions/{_path_id(function_id)}/aliases/{_path_id(alias)}')
+
+    def create_function_restore(self, function_id: str, *, source_id: str) -> Dict:
+        """Restore a version of the function into its draft, calls the POST /functions/{functionId}/restores endpoint.
+        The draft gets the version's settings, with every reference unqualified. One that fails part-way is finished
+        by restoring again; until a restore succeeds, the function can't be published.
+
+        :param function_id: Id of the function's draft, the function without a version qualifier
+        :type function_id: str
+        :param source_id: The version to restore: ``<function_id>:3``, an alias (``<function_id>:@prod``) or \
+``<function_id>:$latest``
+        :type source_id: str
+        :return: The restore from REST API, with the version ``source_id`` resolved to as ``resolvedSourceId``
+        :rtype: dict
+
+        :raises: :py:class:`~cradl.InvalidCredentialsException`, :py:class:`~cradl.TooManyRequestsException`,\
+ :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
+        """
+        path = f'/functions/{_path_id(function_id)}/restores'
+        return self._make_request(requests.post, path, body={'sourceId': source_id})
+
+    def list_function_restores(
+        self,
+        function_id: str,
+        *,
+        max_results: Optional[int] = None,
+        next_token: Optional[str] = None,
+    ) -> Dict:
+        """List the restores of the function's draft, newest first, calls the
+        GET /functions/{functionId}/restores endpoint.
+
+        :param function_id: Id of the function
+        :type function_id: str
+        :param max_results: Maximum number of results to be returned
+        :type max_results: int, optional
+        :param next_token: A unique token for each page, use the returned token to retrieve the next page.
+        :type next_token: str, optional
+        :return: Restores response from REST API
+        :rtype: dict
+
+        :raises: :py:class:`~cradl.InvalidCredentialsException`, :py:class:`~cradl.TooManyRequestsException`,\
+ :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
+        """
+        params = dictstrip({'maxResults': max_results, 'nextToken': next_token})
+        return self._make_request(requests.get, f'/functions/{_path_id(function_id)}/restores', params=params)
+
+    def get_function_restore(self, function_id: str, restore_id: str) -> Dict:
+        """Get a restore of the function's draft, calls the GET /functions/{functionId}/restores/{restoreId} endpoint.
+
+        :param function_id: Id of the function
+        :type function_id: str
+        :param restore_id: Id of the restore
+        :type restore_id: str
+        :return: Restore response from REST API
+        :rtype: dict
+
+        :raises: :py:class:`~cradl.InvalidCredentialsException`, :py:class:`~cradl.TooManyRequestsException`,\
+ :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
+        """
+        return self._make_request(requests.get, f'/functions/{_path_id(function_id)}/restores/{_path_id(restore_id)}')
 
     def list_organizations(self, *, max_results: Optional[int] = None, next_token: Optional[str] = None) -> Dict:
         """List the organizations you're a member of, calls the GET /organizations endpoint.
@@ -2340,6 +2457,66 @@ keeps the alias's environment
  :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
         """
         return self._make_request(requests.delete, f'/agents/{_path_id(agent_id)}/aliases/{_path_id(alias)}')
+
+    def create_agent_restore(self, agent_id: str, *, source_id: str) -> Dict:
+        """Restore a version of the agent into its draft, calls the POST /agents/{agentId}/restores endpoint.
+        Its steps that aren't in the version are deleted (or, if the agent doesn't own them, only taken out of it),
+        steps deleted since the version are brought back, and every step and the agent's own functions get the
+        version's settings, with every reference unqualified. A function no agent owns stays as it is. One that fails
+        part-way is finished by restoring again; until a restore succeeds, the agent can't be published.
+
+        :param agent_id: Id of the agent's draft, the agent without a version qualifier
+        :type agent_id: str
+        :param source_id: The version to restore: ``<agent_id>:3``, an alias (``<agent_id>:@prod``) or \
+``<agent_id>:$latest``
+        :type source_id: str
+        :return: The restore from REST API, with the version ``source_id`` resolved to as ``resolvedSourceId``
+        :rtype: dict
+
+        :raises: :py:class:`~cradl.InvalidCredentialsException`, :py:class:`~cradl.TooManyRequestsException`,\
+ :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
+        """
+        path = f'/agents/{_path_id(agent_id)}/restores'
+        return self._make_request(requests.post, path, body={'sourceId': source_id})
+
+    def list_agent_restores(
+        self,
+        agent_id: str,
+        *,
+        max_results: Optional[int] = None,
+        next_token: Optional[str] = None,
+    ) -> Dict:
+        """List the restores of the agent's draft, newest first, calls the GET /agents/{agentId}/restores endpoint.
+
+        :param agent_id: Id of the agent
+        :type agent_id: str
+        :param max_results: Maximum number of results to be returned
+        :type max_results: int, optional
+        :param next_token: A unique token for each page, use the returned token to retrieve the next page.
+        :type next_token: str, optional
+        :return: Restores response from REST API
+        :rtype: dict
+
+        :raises: :py:class:`~cradl.InvalidCredentialsException`, :py:class:`~cradl.TooManyRequestsException`,\
+ :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
+        """
+        params = dictstrip({'maxResults': max_results, 'nextToken': next_token})
+        return self._make_request(requests.get, f'/agents/{_path_id(agent_id)}/restores', params=params)
+
+    def get_agent_restore(self, agent_id: str, restore_id: str) -> Dict:
+        """Get a restore of the agent's draft, calls the GET /agents/{agentId}/restores/{restoreId} endpoint.
+
+        :param agent_id: Id of the agent
+        :type agent_id: str
+        :param restore_id: Id of the restore
+        :type restore_id: str
+        :return: Restore response from REST API
+        :rtype: dict
+
+        :raises: :py:class:`~cradl.InvalidCredentialsException`, :py:class:`~cradl.TooManyRequestsException`,\
+ :py:class:`~cradl.LimitExceededException`, :py:class:`requests.exception.RequestException`
+        """
+        return self._make_request(requests.get, f'/agents/{_path_id(agent_id)}/restores/{_path_id(restore_id)}')
 
     def list_agents(self, *, max_results: Optional[int] = None, next_token: Optional[str] = None) -> Dict:
         """List agents available, calls the GET /agents endpoint.
