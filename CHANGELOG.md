@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 0.6.10 - 2026-12-09
+
+- An error response whose body isn't JSON, such as Kinde's plain text `not_found` for an unknown app client, raises the error for its status (`BadRequest` for a 400, `NotFound` for a 404, else `requests.HTTPError`) with the body as its message, instead of a `JSONDecodeError` without the status
+
 ## Version 0.6.9 - 2026-11-09
 
 - `agent_id` in `create_action`, `create_hook`, `create_model` and `create_validation`: the resource belongs to that agent from the start
