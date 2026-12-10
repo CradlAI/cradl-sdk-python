@@ -68,7 +68,7 @@ def test_list_functions_by_id(client: Client):
     ('list_documents', 'documentId'),
 ])
 def test_list_resources_by_ids(client: Client, sent, list_resources, key):
-    """Sent as a repeated query parameter, which the mock API's specification declares as a single string"""
+    """Sent as a repeated query parameter, which the mock API's specification declares as an array"""
     ids = ['cradl:resource:a', 'cradl:resource:b']
     getattr(client, list_resources)(**{key.replace('Id', '_id'): ids})
     assert sent[0][3] == {key: ids}
