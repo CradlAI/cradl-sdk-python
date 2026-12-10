@@ -1,7 +1,3 @@
-"""
-The mock API's specification doesn't have the restore endpoints yet, so the requests are recorded instead of sent, and
-their paths, bodies and query parameters are checked
-"""
 from uuid import uuid4
 
 import pytest
@@ -24,7 +20,8 @@ def create_restore_id():
 @pytest.mark.parametrize('qualifier', ['3', '@prod', '$latest'])
 def test_create_restore(client: Client, sent, singular, collection, create_id, qualifier):
     resource_id = create_id()
-    getattr(client, f'create_{singular}_restore')(resource_id, source_id=f'{resource_id}:{qualifier}')
+    restore = getattr(client, f'create_{singular}_restore')(resource_id, source_id=f'{resource_id}:{qualifier}')
+    assert 'restoreId' in restore
     assert sent == [
         ('POST', f'/{collection}/{resource_id}/restores', {'sourceId': f'{resource_id}:{qualifier}'}, None),
     ]
@@ -45,7 +42,8 @@ def test_a_restore_has_no_dry_run(client: Client, singular, collection, create_i
 ])
 def test_list_restores(client: Client, sent, singular, collection, create_id, max_results, next_token, params):
     resource_id = create_id()
-    getattr(client, f'list_{singular}_restores')(resource_id, max_results=max_results, next_token=next_token)
+    restores = getattr(client, f'list_{singular}_restores')(resource_id, max_results=max_results, next_token=next_token)
+    assert 'restores' in restores
     assert sent == [('GET', f'/{collection}/{resource_id}/restores', None, params)]
 
 
@@ -53,7 +51,7 @@ def test_list_restores(client: Client, sent, singular, collection, create_id, ma
 def test_get_restore(client: Client, sent, singular, collection, create_id):
     resource_id = create_id()
     restore_id = create_restore_id()
-    getattr(client, f'get_{singular}_restore')(resource_id, restore_id)
+    assert 'restoreId' in getattr(client, f'get_{singular}_restore')(resource_id, restore_id)
     assert sent == [('GET', f'/{collection}/{resource_id}/restores/{restore_id}', None, None)]
 
 
