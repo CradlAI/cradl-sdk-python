@@ -1,7 +1,3 @@
-"""
-The mock API's specification has no response schemas for versions and aliases yet ({"type": "object"}), so it checks
-the requests, and the paths and bodies are checked as they're sent
-"""
 import random
 
 import pytest
@@ -18,7 +14,7 @@ RESOURCES = [
 
 @pytest.mark.parametrize('singular, create_id', RESOURCES)
 def test_create_version(client: Client, singular, create_id):
-    assert isinstance(getattr(client, f'create_{singular}_version')(create_id()), dict)
+    assert f'{singular}Id' in getattr(client, f'create_{singular}_version')(create_id())
 
 
 @pytest.mark.parametrize('singular, create_id', RESOURCES)
@@ -29,20 +25,19 @@ def test_create_version(client: Client, singular, create_id):
 ])
 def test_list_versions(client: Client, singular, create_id, max_results, next_token):
     response = getattr(client, f'list_{singular}_versions')(create_id(), max_results=max_results, next_token=next_token)
-    assert isinstance(response, dict)
+    assert 'versions' in response
 
 
 @pytest.mark.parametrize('singular, create_id', RESOURCES)
 def test_aliases(client: Client, singular, create_id):
     resource_id = create_id()
-    assert isinstance(getattr(client, f'set_{singular}_alias')(resource_id, 'prod', resource_version=3), dict)
-    assert isinstance(getattr(client, f'get_{singular}_alias')(resource_id, 'prod'), dict)
-    assert isinstance(getattr(client, f'list_{singular}_aliases')(resource_id), dict)
-    assert isinstance(getattr(client, f'delete_{singular}_alias')(resource_id, 'prod'), dict)
+    assert 'resourceVersion' in getattr(client, f'set_{singular}_alias')(resource_id, 'prod', resource_version=3)
+    assert 'resourceVersion' in getattr(client, f'get_{singular}_alias')(resource_id, 'prod')
+    assert 'aliases' in getattr(client, f'list_{singular}_aliases')(resource_id)
+    assert 'resourceVersion' in getattr(client, f'delete_{singular}_alias')(resource_id, 'prod')
 
 
 def test_an_agent_alias_has_an_environment(client: Client, sent):
-    """Recorded: the mock API's specification types environmentId as an object"""
     agent_id = service.create_agent_id()
     client.set_agent_alias(agent_id, 'prod', resource_version=2, environment_id='env-0123456789ab')
     assert sent == [

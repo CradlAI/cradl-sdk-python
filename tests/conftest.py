@@ -81,13 +81,14 @@ def pdf_content():
 @pytest.fixture
 def sent(client, monkeypatch):
     """
-    The client's requests, recorded instead of sent, for endpoints and fields the mock API's specification doesn't have
-    yet: (method, path, body, params) for each, answered with {}
+    The client's requests to the mock API, which validates them against the API's specification: (method, path, body,
+    params) for each
     """
     requests_sent = []
+    make_request = client._make_request
 
     def record(requests_fn, path, body=None, params=None, **kwargs):
         requests_sent.append((requests_fn.__name__.upper(), path, body, params))
-        return {}
+        return make_request(requests_fn, path, body=body, params=params, **kwargs)
     monkeypatch.setattr(client, '_make_request', record)
     return requests_sent

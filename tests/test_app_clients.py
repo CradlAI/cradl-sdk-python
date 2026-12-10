@@ -13,8 +13,17 @@ def test_create_app_client(client: Client, name_and_description):
     assert_app_client(response)
 
 
-def test_create_app_client_sends_what_it_is_given(client: Client, sent):
-    """Always with a secret: login, logout and callback urls, and public app clients, are gone"""
+def test_create_app_client_sends_what_it_is_given(client: Client, monkeypatch):
+    """
+    Always with a secret: login, logout and callback urls, and public app clients, are gone. App clients aren't in the
+    API's public specification, so the mock API doesn't have them: the request is recorded instead of sent.
+    """
+    sent = []
+
+    def record(requests_fn, path, body=None, params=None, **kwargs):
+        sent.append((requests_fn.__name__.upper(), path, body, params))
+        return {}
+    monkeypatch.setattr(client, '_make_request', record)
     role_id = service.create_role_id()
     client.create_app_client(name='Integration', role_ids=[role_id])
     body = {'name': 'Integration', 'roleIds': [role_id], 'generateSecret': True}

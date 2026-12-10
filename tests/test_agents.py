@@ -54,22 +54,15 @@ def test_update_agent(client: Client):
     ('create_model', {'field_config': {}}),
     ('create_validation', {}),
 ])
-def test_a_resource_is_created_for_an_agent(client: Client, monkeypatch, create, args):
-    """Sent as agentId, which the mock API's specification validates; without agent_id, a standalone resource"""
-    sent = []
-    make_request = client._make_request
-
-    def recorded(requests_fn, path, body=None, **kwargs):
-        sent.append(body)
-        return make_request(requests_fn, path, body=body, **kwargs)
-    monkeypatch.setattr(client, '_make_request', recorded)
+def test_a_resource_is_created_for_an_agent(client: Client, sent, create, args):
+    """Sent as agentId; without agent_id, a standalone resource"""
     agent_id = service.create_agent_id()
 
     getattr(client, create)(**args, agent_id=agent_id)
     getattr(client, create)(**args)
 
-    assert sent[0]['agentId'] == agent_id
-    assert 'agentId' not in sent[1]
+    assert sent[0][2]['agentId'] == agent_id
+    assert 'agentId' not in sent[1][2]
 
 
 def test_delete_agent(client: Client):
@@ -91,7 +84,6 @@ def test_delete_resources_is_a_query_parameter(client: Client, sent):
 
 
 def test_update_agent_environments(client: Client, sent):
-    """Recorded: the mock API's specification types draftEnvironmentId and a variable's value as objects"""
     agent_id = service.create_agent_id()
     environments = [{'name': 'Production', 'variables': [{'name': 'API_URL', 'value': 'https://example.com'}]}]
     client.update_agent(agent_id, environments=environments, draft_environment_id='env-0123456789ab')

@@ -58,7 +58,7 @@ def test_list_agent_runs_with_filters(client: Client, filters):
 
 
 def test_list_agent_runs_with_several_statuses_and_sort_keys(client: Client, sent):
-    """Sent as repeated query parameters, which the mock API's specification declares as single strings"""
+    """Sent as repeated query parameters, which the mock API's specification declares as arrays"""
     agent_id = service.create_agent_id()
     statuses, sort = ['ready-for-review', 'review-in-progress'], ['status', 'updatedTime:desc']
     client.list_agent_runs(agent_id, status=statuses, sort=sort)
