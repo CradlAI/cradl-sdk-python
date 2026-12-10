@@ -15,6 +15,7 @@
 - `update_hook` takes `function_id`
 - Parameters of the API reference by name: `content_type` in `create_document`; `name`, `description` and `retention_in_days` in `update_document`; `name`, `description` and `metadata` in `create_prediction`; `llm_version` in `create_model` and `update_model`; `connection_id` in `create_action` and `update_action`; `no_agent_run_update` in `create_action_run`; `status`, `output` and `metadata` in `update_hook_run`; `plan_id`, `url` and `metadata` in `update_organization`; `order` in `list_logs`
 - Ids are quoted in request paths, so an id naming its organization (`cradl:organization:cradl/cradl:function:...`) works
+- An error response whose body isn't JSON, such as Kinde's plain text `not_found` for an unknown app client, raises the error for its status (`BadRequest` for a 400, `NotFound` for a 404, else `requests.HTTPError`) with the body as its message, instead of a `JSONDecodeError` without the status
 - **Breaking:** `resource_ids` is removed from `create_agent` and `update_agent`, which the API rejects: create resources with `agent_id`
 - **Breaking:** `create_app_client` doesn't take `logout_urls`, `callback_urls`, `login_urls`, `default_login_url` or `generate_secret`: they only configured public app clients, a legacy of Cognito. An app client is always created with a secret (`generateSecret: true`)
 - **Breaking:** `create_model` doesn't take `base_model`: put the base model in `metadata` as `baseModel`, as it did
