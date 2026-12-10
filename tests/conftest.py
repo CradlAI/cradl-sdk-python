@@ -76,3 +76,21 @@ def content():
 @pytest.fixture(scope='session')
 def pdf_content():
     yield 'HTTP/1.0 200 OK%PDF-1.4 %½¾¼µ %%EOF'.encode()
+
+
+@pytest.fixture
+def sent(client, monkeypatch):
+    """
+    The client's requests to the mock API, which validates them against the API's specification: (method, path, body,
+    params) for each. The responses are static: the mock API's random ones sometimes fail to generate (a document's
+    ground truth values).
+    """
+    requests_sent = []
+    make_request = client._make_request
+
+    def record(requests_fn, path, body=None, params=None, extra_headers=None, **kwargs):
+        requests_sent.append((requests_fn.__name__.upper(), path, body, params))
+        extra_headers = {**(extra_headers or {}), 'Prefer': 'dynamic=false'}
+        return make_request(requests_fn, path, body=body, params=params, extra_headers=extra_headers, **kwargs)
+    monkeypatch.setattr(client, '_make_request', record)
+    return requests_sent

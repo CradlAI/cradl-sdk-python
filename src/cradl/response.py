@@ -6,6 +6,18 @@ from .log import setup_logging
 logger = setup_logging(__name__)
 
 
+def _error_message(response):
+    """
+    An error response's message: its JSON body's `message`, else its body as text, as from an identity provider that
+    answers in plain text (Kinde refuses an unknown app client with a 400 whose body is `not_found`)
+    """
+    try:
+        body = response.json()
+    except ValueError:
+        return response.text
+    return body.get('message', response.text) if isinstance(body, dict) else response.text
+
+
 def decode_response(response, return_json=True):
     try:
         response.raise_for_status()
@@ -22,7 +34,7 @@ def decode_response(response, return_json=True):
         raise e
     except Exception as e:
         logger.error('Status code {} body:\n{}'.format(response.status_code, response.text))
-        message = response.json().get('message', response.text)
+        message = _error_message(response)
 
         if response.status_code == 400:
             raise BadRequest(message)
